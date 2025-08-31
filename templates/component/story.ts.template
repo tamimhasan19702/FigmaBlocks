@@ -1,0 +1,50 @@
+import type { Meta, StoryObj } from '@storybook/nextjs';
+import { fn } from 'storybook/test';
+import {{pascal}} from '../../components/{{kebab}}';
+
+const meta = {
+  title: 'Components/{{pascal}}',
+  component: {{pascal}},
+  parameters: {
+    layout: 'centered',
+  },
+  tags: ['autodocs'],
+  argTypes: {
+    variant: {
+      control: {
+        type: 'select',
+      },
+      options: ['variantOne', 'variantTwo'],
+    },
+    title: {
+      control: 'text',
+    },
+    subTitle: {
+      control: 'text',
+    },
+  },
+  args: {
+    variant: 'variantOne',
+    title: 'Title',
+    subTitle: 'Sub Title',
+  },
+} satisfies Meta<typeof {{pascal}}>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const VariantOne: Story = {
+  args: {
+    variant: 'variantOne',
+    title: 'Variant One',
+    subTitle: 'This is variant one',
+  },
+};
+
+export const VariantTwo: Story = {
+  args: {
+    variant: 'variantTwo',
+    title: 'Variant Two',
+    subTitle: 'This is variant two',
+  },
+};

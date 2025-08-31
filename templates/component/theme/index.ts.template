@@ -1,0 +1,17 @@
+import { {{pascal}}Theme } from './interface'
+import { kohere{{pascal}}Theme } from './kohere'
+
+export function get{{pascal}}Theme(): {{pascal}}Theme {
+  const project = process.env.NEXT_PUBLIC_PROJECT
+
+  if (!project) {
+    throw new Error('NEXT_PUBLIC_PROJECT environment variable is required')
+  }
+
+  switch (project) {
+    case 'kohere':
+      return kohere{{pascal}}Theme
+    default:
+      return kohere{{pascal}}Theme // Default fallback
+  }
+}

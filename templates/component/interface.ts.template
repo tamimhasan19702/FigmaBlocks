@@ -1,0 +1,5 @@
+export interface {{pascal}}Props {
+  variant: 'variantOne' | 'variantTwo'
+  title: string
+  subTitle?: string
+}

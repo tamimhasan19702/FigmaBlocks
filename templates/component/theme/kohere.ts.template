@@ -1,0 +1,7 @@
+import { {{pascal}}Theme } from './interface'
+
+export const kohere{{pascal}}Theme: {{pascal}}Theme = {
+  wrapper: 'w-full overflow-hidden rounded bg-white shadow-lg',
+  title: 'mb-2 text-xl font-bold',
+  subtitle: 'text-gray-700 text-base',
+}

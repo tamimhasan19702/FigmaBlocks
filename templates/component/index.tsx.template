@@ -1,0 +1,18 @@
+import React from 'react'
+import { {{pascal}}Props } from './interface'
+import { {{pascal}}VariantOne } from './variants/variant-one'
+import { {{pascal}}VariantTwo } from './variants/variant-two'
+
+function {{pascal}}(props: {{pascal}}Props) {
+  switch (props.variant) {
+    case 'variantOne':
+      return <{{pascal}}VariantOne {...props} />
+    case 'variantTwo':
+      return <{{pascal}}VariantTwo {...props} />
+    default:
+      console.error(`{{pascal}}: Unknown variant "${props.variant}" provided.`)
+      return null
+  }
+}
+
+export default {{pascal}}

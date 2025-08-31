@@ -1,0 +1,13 @@
+import { {{pascal}}Props } from '../interface'
+import { get{{pascal}}Theme } from '../theme'
+
+export function {{pascal}}VariantTwo({ title, subTitle }: {{pascal}}Props) {
+  const theme = get{{pascal}}Theme()
+  
+  return (
+    <div className={theme.wrapper}>
+      <h2 className={theme.title}>{title}</h2>
+      {subTitle && <p className={theme.subtitle}>{subTitle}</p>}
+    </div>
+  )
+}
