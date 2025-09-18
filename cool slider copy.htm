@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSAP True Infinite Slider with Width Animation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slider-container {
+            position: relative;
+            width: 100%;
+            max-width: calc(100% - 120px);
+            height: 400px;
+            overflow: visible;
+            padding: 0 60px;
+            box-sizing: border-box;
+        }
+
+        .slider-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            /* Allow horizontal overflow for infinite sliding */
+        }
+
+        .slide {
+            position: relative;
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start; /* Left align content */
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            opacity: 0.7;
+            transform: scale(0.95);
+            transition: all 0.3s ease;
+            background-position: center;
+            background-size: cover;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: scale(1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            z-index: 10;
+            /* Initial width will be controlled by GSAP */
+        }
+
+        .slide h2 {
+            color: white;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin: 0;
+            padding-left: 30px;
+        }
+
+        /* Slide colors */
+        .slide:nth-child(1) { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .slide:nth-child(2) { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .slide:nth-child(3) { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .slide:nth-child(4) { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .slide:nth-child(5) { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+    </style>
+</head>
+<body>
+    <div class="slider-container">
+        <div class="slider-wrapper">
+            <!-- We'll clone these slides with JavaScript for infinite loop -->
+            <div class="slide"><h2>Slide 1</h2></div>
+            <div class="slide"><h2>Slide 2</h2></div>
+            <div class="slide"><h2>Slide 3</h2></div>
+            <div class="slide"><h2>Slide 4</h2></div>
+            <div class="slide"><h2>Slide 5</h2></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sliderWrapper = document.querySelector('.slider-wrapper');
+            const originalSlides = document.querySelectorAll('.slide');
+            const totalSlides = originalSlides.length;
+            let currentIndex = 0;
+            let slideWidth = 0;
+            let isAnimating = false;
+            
+            // Clone slides for infinite loop (add clones at both beginning and end)
+            function setupInfiniteLoop() {
+                // Get slide width
+                slideWidth = originalSlides[0].offsetWidth;
+                
+                // Create clones of last slide and add to beginning
+                const lastSlideClone = originalSlides[totalSlides - 1].cloneNode(true);
+                lastSlideClone.classList.add('clone');
+                sliderWrapper.insertBefore(lastSlideClone, sliderWrapper.firstChild);
+                
+                // Create clones of first slide and add to end
+                const firstSlideClone = originalSlides[0].cloneNode(true);
+                firstSlideClone.classList.add('clone');
+                sliderWrapper.appendChild(firstSlideClone);
+                
+                // Get all slides including clones
+                const allSlides = document.querySelectorAll('.slide');
+                
+                // Position slider to show first real slide (after the prepended clone)
+                gsap.set(sliderWrapper, { x: -slideWidth });
+                
+                // Set initial active class and width
+                updateActiveClass();
+            }
+            
+            // Function to update active class and animate width
+            function updateActiveClass() {
+                const allSlides = document.querySelectorAll('.slide');
+                
+                // Reset all slides to full width with smooth transition
+                allSlides.forEach(slide => {
+                    // Remove active class
+                    slide.classList.remove('active');
+                    
+                    // Reset width to full container width
+                    gsap.to(slide, {
+                        width: "100%",
+                        duration: 0.5,
+                        ease: "power2.out"
+                    });
+                });
+                
+                // Add active class to current slide
+                // +1 because first slide is a clone of the last slide
+                const activeSlide = allSlides[currentIndex + 1];
+                activeSlide.classList.add('active');
+                
+                // Animate the active slide width to be 300px less than full width (from right to left)
+                const containerWidth = activeSlide.parentElement.offsetWidth;
+                const reducedWidth = containerWidth - 300;
+                
+                gsap.to(activeSlide, {
+                    width: reducedWidth + "px",
+                    duration: 0.8,
+                    ease: "power2.out"
+                });
+            }
+            
+            // Function to go to next slide
+            function nextSlide() {
+                if (isAnimating) return;
+                isAnimating = true;
+                
+                // Animate to next slide
+                gsap.to(sliderWrapper, {
+                    x: '-=' + slideWidth,
+                    duration: 0.8,
+                    ease: "power2.inOut",
+                    onComplete: function() {
+                        // Update index
+                        currentIndex = (currentIndex + 1) % totalSlides;
+                        
+                        // If we've reached the last clone (which is clone of first slide)
+                        if (currentIndex === 0) {
+                            // Instantly reset to first real slide (without animation)
+                            gsap.set(sliderWrapper, { x: -slideWidth });
+                        }
+                        
+                        // Update active class and animate width
+                        updateActiveClass();
+                        isAnimating = false;
+                    }
+                });
+            }
+            
+            // Function to go to previous slide
+            function prevSlide() {
+                if (isAnimating) return;
+                isAnimating = true;
+                
+                // Animate to previous slide
+                gsap.to(sliderWrapper, {
+                    x: '+=' + slideWidth,
+                    duration: 0.8,
+                    ease: "power2.inOut",
+                    onComplete: function() {
+                        // Update index
+                        currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+                        
+                        // If we've reached the first clone (which is clone of last slide)
+                        if (currentIndex === totalSlides - 1) {
+                            // Instantly reset to last real slide (without animation)
+                            gsap.set(sliderWrapper, { x: -slideWidth * totalSlides });
+                        }
+                        
+                        // Update active class and animate width
+                        updateActiveClass();
+                        isAnimating = false;
+                    }
+                });
+            }
+            
+            // Initialize
+            setupInfiniteLoop();
+            
+            // Set up infinite auto-play
+            const tl = gsap.timeline({repeat: -1});
+            tl.call(nextSlide, [], "+=3"); // Wait 3 seconds, then go to next slide
+            tl.repeat(-1); // Repeat infinitely
+            
+            // Optional: Pause on hover
+            const sliderContainer = document.querySelector('.slider-container');
+            sliderContainer.addEventListener('mouseenter', () => tl.pause());
+            sliderContainer.addEventListener('mouseleave', () => tl.resume());
+            
+            // Update on window resize
+            window.addEventListener('resize', () => {
+                const newSlideWidth = document.querySelector('.slide:not(.clone)').offsetWidth;
+                if (newSlideWidth !== slideWidth) {
+                    slideWidth = newSlideWidth;
+                    // Reposition slider
+                    if (currentIndex === 0) {
+                        gsap.set(sliderWrapper, { x: -slideWidth });
+                    } else {
+                        gsap.set(sliderWrapper, { x: -slideWidth * (currentIndex + 1) });
+                    }
+                    // Update active slide width
+                    updateActiveClass();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

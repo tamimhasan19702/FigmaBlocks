@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Responsive GSAP Infinite Slider</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#111; display:flex; justify-content:center; align-items:center; height:100vh; font-family:Arial,sans-serif; }
+
+  .slider-wrapper { 
+    width:100vw; 
+    overflow:visible; 
+    position:relative;
+  }
+
+  @media screen and (max-width: 900px) {
+    .slider-wrapper { 
+      display: flex;
+    flex-direction: column; 
+  }
+  }
+
+  .slider { display:flex; height:50vh; } /* relative height */
+
+  .slide {
+    flex:0 0 60vw;  /* 60% of viewport width */
+    height:50vh;
+    margin:0 2vw;   /* 2% of viewport width as margin */
+    background:#333;
+    color:#fff;
+    font-size:4rem;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:15px;
+    transition: margin 0.3s ease, flex-basis 0.3s ease;
+  }
+
+  .slide:nth-child(1){ background:#e74c3c; }
+  .slide:nth-child(2){ background:#3498db; }
+  .slide:nth-child(3){ background:#2ecc71; }
+  .slide:nth-child(4){ background:#f1c40f; }
+  .slide:nth-child(5){ background:#9b59b6; }
+
+  /* Static gap box */
+  .gap-box {
+    width:20vw;        /* 20% of viewport width */
+    height:50vh;
+    background:#fff;
+    position:absolute;
+    top:50%;
+    right:16vw;        /* align with gap */
+    transform: translateY(-50%);
+    z-index:10;
+    border-radius:10px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:bold;
+    color:#111;
+    pointer-events:none;
+  }
+
+  @media screen and (max-width: 900px) {
+    .gap-box { 
+     position: relative;
+  }
+  }
+</style>
+</head>
+<body>
+
+<div class="slider-wrapper">
+  <div class="slider">
+    <div class="slide">1</div>
+    <div class="slide">2</div>
+    <div class="slide">3</div>
+    <div class="slide">4</div>
+    <div class="slide">5</div>
+  </div>
+  <div class="gap-box">BOX</div>
+</div>
+
+<script>
+const slider = document.querySelector(".slider");
+let slides = gsap.utils.toArray(".slide");
+
+// Use viewport units for width
+function getSlideWidth() {
+  const style = getComputedStyle(slides[0]);
+  return slides[0].offsetWidth + parseFloat(style.marginLeft) + parseFloat(style.marginRight);
+}
+
+// Clone all slides for infinite scroll
+slides.forEach(slide => slider.appendChild(slide.cloneNode(true)));
+slides = gsap.utils.toArray(".slide");
+
+let currentIndex = 0;
+
+function goToSlide(index){
+  // Reset all margins
+  slides.forEach(s => s.style.marginRight = "2vw");
+
+  // Add extra margin for active slide
+  const activeIndex = index % slides.length;
+  slides[activeIndex].style.marginRight = "22vw"; // 20vw extra gap
+
+  const slideWidth = getSlideWidth();
+
+  gsap.to(slider, {
+    x: -index * slideWidth,
+    duration: 1,
+    ease: "power2.inOut",
+    onComplete: () => {
+      // Append originals when first clone finishes
+      if(index === slides.length - 5){
+        const originals = slides.slice(0,5);
+        originals.forEach(slide => {
+          const clone = slide.cloneNode(true);
+          slider.appendChild(clone);
+          slides.push(clone);
+        });
+      }
+    }
+  });
+}
+
+function autoplay(){
+  currentIndex++;
+  goToSlide(currentIndex);
+  setTimeout(autoplay, 3000);
+}
+
+autoplay();
+
+// Optional: recalc slide width on resize
+window.addEventListener('resize', () => {
+  goToSlide(currentIndex);
+});
+</script>
+
+</body>
+</html>
